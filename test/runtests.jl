@@ -1,6 +1,8 @@
 using Constructions
 using Test
 using Aqua
+using Observables
+import Makie
 
 @testset "Constructions.jl" begin
     @testset "place/construct basics" begin
@@ -203,6 +205,147 @@ using Aqua
         @test C["S"] == 2
         Constructions.remove_element!(C, "A")
         @test isempty(C)
+    end
+
+    @testset "expression DSL" begin
+        θ = 2
+        C = @construction begin
+            A = 1
+            B = 10
+            S = $A + $B
+            T = $S * θ + $A          # θ is captured from the caller's scope
+        end
+        @test C["S"] == 11 && C["T"] == 23
+        @test isplaced(C, :A) && isconstructed(C, :T)
+        @test dependencies(C, :T) == ["S", "A"]
+        @test sprint(show, MIME("text/plain"), C) ==
+              "Construction with 4 elements:\n  A = 1\n  B = 10\n  S = A + B → 11\n  T = S * θ + A → 23"
+        @modify C A = 2
+        @test C[:T] == 26
+        @place C D = 5
+        @construct C E = max($D, $("A"))
+        @test C[:E] == 5
+        @construct C F = -$("B")
+        @test C[:F] == -10 && dependencies(C, :F) == ["B"]
+        @replace C S = $A - $B
+        @test C[:S] == -8 && C[:T] == -14
+        @replace C S = 0
+        @test isplaced(C, :S) && C[:T] == 2
+        @construction C begin
+            G = $D + 1
+            H = 100
+        end
+        @test C[:G] == 6 && C[:H] == 100
+        @test_throws RuleError @construction C begin
+            I = 1
+            J = $I + "x"
+        end
+        @test !haskey(C, :I) && !haskey(C, :J)   # the whole block was rolled back
+    end
+
+    @testset "batches" begin
+        C = Construction()
+        @place C "A" 1
+        @place C "B" 2
+        calls = Ref(0)
+        construct!(C, "S", (a, b) -> (calls[] += 1; a + b), "A", "B")
+        calls[] = 0
+        modify!(C, "A" => 10, "B" => 20)
+        @test C["S"] == 30 && calls[] == 1
+        batch!(C) do
+            C["A"] = 100
+            C["B"] = 200
+            @test C["S"] == 30           # propagated at the end of the batch
+        end
+        @test C["S"] == 300 && calls[] == 2
+        # the batch is one transaction
+        construct!(C, "R", a -> a > 1000 ? error("too big") : a, "A")
+        @test_throws RuleError batch!(C) do
+            C["B"] = 1
+            C["A"] = 5000
+        end
+        @test C["A"] == 100 && C["B"] == 200 && C["S"] == 300
+        # structural changes inside a batch see propagated values
+        batch!(C) do
+            C["A"] = 1
+            construct!(C, "U", identity, "S")
+        end
+        @test C["U"] == 201
+    end
+
+    @testset "undefined elements" begin
+        C = Construction(on_error = :undefine)
+        @place C "x" 4.0
+        @construct C r = sqrt($x)
+        @construct C s = $r + 1
+        @construct C n = $x > 10 ? Undefined("too large") : $x
+        @test C["s"] == 3
+        C["x"] = -1.0
+        @test isundefined(C, "r") && isundefined(C, "s")
+        @test C["r"].reason isa RuleError && C["r"].reason.exception isa DomainError
+        @test C["s"].reason == "r"
+        @test occursin("depends on undefined \"r\"", sprint(show, C["s"]))
+        C["x"] = 16.0
+        @test C["s"] == 5 && !isundefined(C, "r")
+        @test isundefined(C, "n") && C["n"].reason == "too large"
+        # a rule can return Undefined also when errors throw
+        D = Construction()
+        @place D "a" 1
+        @construct D b = $a > 1 ? Undefined() : $a
+        D["a"] = 2
+        @test isundefined(D, "b")
+        @test_throws ArgumentError Construction(on_error = :ignore)
+    end
+
+    @testset "callbacks and observables" begin
+        C = @construction begin
+            A = 1
+            B = 2
+            S = $A + $B
+            P = $A * 0
+        end
+        seen = Pair{String,Any}[]
+        hS = on_change(v -> push!(seen, "S" => v), C, "S")
+        on_change(v -> push!(seen, "P" => v), C, "P")
+        on_change(v -> push!(seen, "A" => v), C, "A")
+        C["A"] = 5
+        @test seen == ["A" => 5, "S" => 7]       # P did not change
+        empty!(seen)
+        modify!(C, "A" => 1, "B" => 6)           # S stays 7
+        @test seen == ["A" => 1]
+        empty!(seen)
+        @test_throws ArgumentError redefine!(C, "S", +, "A", "nope")
+        @test isempty(seen)                      # failed changes notify nobody
+        remove_callback!(C, hS)
+        C["B"] = 0
+        @test isempty(filter(p -> p.first == "S", seen))
+        obs = observable(C, "S")
+        @test obs isa Observable && obs[] == 1 && observable(C, "S") === obs
+        log = Any[]
+        on(v -> push!(log, v), obs)
+        C["A"] = 41
+        @test obs[] == 41 && log == [41]
+        delete!(C, "A")
+        @test isempty(C.callbacks) || !haskey(C.callbacks, "S")
+    end
+
+    @testset "Makie interaction" begin
+        Ext = Base.get_extension(Constructions, :ConstructionsMakieExt)
+        C = @construction begin
+            A = (0.0, 0.0)
+            B = (4.0, 2.0)
+            M = (($A[1] + $B[1]) / 2, ($A[2] + $B[2]) / 2)
+            Q = $M[2] > 1.5 ? error("too high") : $M
+        end
+        fig = Makie.Figure()
+        ax = Makie.Axis(fig[1, 1]; limits = (-1, 5, -1, 3))
+        it = interact!(ax, C; style = Dict("M" => (; color = :red)))
+        @test length(ax.scene.plots) == 4 && it.draggable == ["A", "B"]
+        @test Ext._pick(it, (3.95, 2.05)) == "B" && Ext._pick(it, (2.0, 2.0)) === nothing
+        Ext._moveto!(it, "B", (2.0, 2.0))
+        @test C["M"] == (1.0, 1.0) && length(ax.scene.plots) == 4
+        Ext._moveto!(it, "B", (2.0, 4.0))          # makes Q's rule fail: ignored
+        @test C["B"] == (2.0, 2.0)
     end
 
     @testset "Aqua" begin
