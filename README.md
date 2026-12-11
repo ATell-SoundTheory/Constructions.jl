@@ -17,42 +17,61 @@ anything else.
 ```julia
 julia> using Constructions
 
-julia> C = Construction();
-
-julia> place!(C, "A", 1); place!(C, "B", 2);
-
-julia> construct!(C, "S", +, "A", "B")     # S = A + B
-3
-
-julia> construct!(C, "T", x -> x^2, "S");
-
-julia> C["A"] = 10;                         # S and T update
-
-julia> C
+julia> C = @construction begin
+           A = 1
+           B = 2
+           S = $A + $B          # $X refers to element X
+           T = $S^2
+       end
 Construction with 4 elements:
-  A = 10
+  A = 1
   B = 2
-  S = +(A, B) → 12
-  T = λ(S) → 144
+  S = A + B → 3
+  T = S ^ 2 → 9
+
+julia> C[:A] = 10;               # S and T update
+
+julia> C[:T]
+144
 ```
 
-With geometry:
+Interactive geometry with [CliffordGeometry.jl](https://github.com/ATell-SoundTheory/CliffordGeometry.jl)
+and Makie: drag `A`, `B` or `P`, and the triangle centers and the Euler line follow.
 
 ```julia
-using Constructions, CliffordGeometry.PGA2D
+using GLMakie, Constructions, CliffordGeometry.PGA2D
 
-C = Construction()
-C["P1"] = Point(0, 0); C["P2"] = Point(4, 0); C["P3"] = Point(1, 3)
-construct!(C, "O", circumcenter, "P1", "P2", "P3")
-construct!(C, "H", orthocenter, "P1", "P2", "P3")
-construct!(C, "Euler", ∨, "O", "H")       # the Euler line
-C["P3"] = Point(2, 2)                      # O, H and the Euler line follow
+C = Construction(on_error = :undefine)
+@construction C begin
+    A = Point(0, 0)
+    B = Point(4, 0)
+    P = Point(1, 3)
+    O = circumcenter($A, $B, $P)
+    H = orthocenter($A, $B, $P)
+    euler = $O ∨ $H
+end
+fig = Figure(); ax = Axis(fig[1, 1]; aspect = DataAspect(), limits = (-2, 6, -2, 5))
+interact!(ax, C; draw = draw!, position = coordinates, place = Point)
+fig
 ```
 
-The macros `@place`, `@construct`, `@modify`, `@replace` and `@remove` are shorthands for
-`place!`, `construct!`, `modify!`, `redefine!` and `delete!`. See the
-[Quickstart](https://ATell-SoundTheory.github.io/Constructions.jl/dev/quickstart/) and
-[API](https://ATell-SoundTheory.github.io/Constructions.jl/dev/api/).
+## Features
+
+- Function API (`place!`, `construct!`, `modify!`, `redefine!`, `delete!`) and the
+  dictionary interface (`C[name]`, `C[name] = value`, `keys`, iteration, …); macros
+  `@construction`, `@construct`, `@place`, `@modify`, `@replace`, `@remove`.
+- Transactions: a failing rule or a dependency cycle leaves the construction unchanged.
+- `batch!` and `modify!(C, "A" => a, "B" => b)` apply several changes with one
+  recomputation.
+- `Construction(on_error = :undefine)`: elements whose rules fail become `Undefined`, as in
+  dynamic geometry, and recover when their inputs do.
+- `on_change` callbacks, `observable(C, name)` with Observables.jl, and `interact!` for
+  dragging elements in Makie.
+- `dependencies`, `dependents` and `dependency_order` to inspect the graph.
+
+See the [Quickstart](https://ATell-SoundTheory.github.io/Constructions.jl/dev/quickstart/),
+[Interactivity](https://ATell-SoundTheory.github.io/Constructions.jl/dev/interactive/) and
+[API](https://ATell-SoundTheory.github.io/Constructions.jl/dev/api/) pages.
 
 ## Plotting
 

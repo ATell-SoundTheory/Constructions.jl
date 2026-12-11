@@ -85,10 +85,40 @@ julia> C["A"], C["R"]
 (10, 3.1622776601683795)
 ```
 
-## Macros
+## Expressions and macros
+
+[`@construction`](@ref) builds a construction from assignments. On the right-hand side,
+`$X` refers to the element `X`; assignments with such references become constructed
+elements, the others placed elements. Everything else in the expression is ordinary Julia,
+evaluated once in the caller's scope:
+
+```jldoctest dsl
+julia> scale = 10;
+
+julia> D = @construction begin
+           a = 3
+           b = 4
+           c = hypot($a, $b)
+           d = scale * $c
+       end
+Construction with 4 elements:
+  a = 3
+  b = 4
+  c = hypot(a, b) → 5.0
+  d = scale * c → 50.0
+
+julia> @construct D e = $d - $a
+47.0
+
+julia> @modify D a = 0
+0
+
+julia> D[:e]
+40.0
+```
 
 The macros `@place`, `@construct`, `@modify`, `@replace` and `@remove` are shorthands for
-the functions above. Operators as rules need the parenthesized form:
+the functions above; each also has a positional form, where operators need parentheses:
 
 ```jldoctest quickstart
 julia> @place C "X" 2
@@ -97,6 +127,63 @@ julia> @place C "X" 2
 julia> @construct(C, "Y", +, "X", "A")
 12
 ```
+
+## Batches
+
+[`batch!`](@ref) and `modify!` with several pairs apply changes together: dependents are
+recomputed once at the end, and if anything fails, all changes are undone.
+
+```jldoctest quickstart
+julia> modify!(C, "A" => 20, "X" => 5)
+
+julia> C["Y"]
+25
+```
+
+## Undefined elements
+
+In dynamic geometry, an element can become undefined, for example the intersection of two
+lines that are moved until they are parallel. With `on_error = :undefine`, a failing rule
+makes its element [`Undefined`](@ref) instead of rejecting the change; elements depending
+on it are undefined too and recover when their inputs do. Rules can also return
+`Undefined(reason)` themselves.
+
+```jldoctest undefined
+julia> U = Construction(on_error = :undefine);
+
+julia> @construction U begin
+           x = 4.0
+           r = sqrt($x)
+           s = $r + 1
+       end;
+
+julia> U[:x] = -1.0;
+
+julia> U[:s]
+Undefined(depends on undefined "r")
+
+julia> U[:x] = 9.0;
+
+julia> U[:s]
+4.0
+```
+
+## Observing changes
+
+[`on_change`](@ref) registers a callback that is called with the new value whenever an
+element changes:
+
+```jldoctest quickstart
+julia> h = on_change(v -> println("Y is now ", v), C, "Y");
+
+julia> C["X"] = 1;
+Y is now 21
+
+julia> remove_callback!(C, h)
+```
+
+With Observables.jl (or Makie) loaded, [`observable`](@ref)`(C, name)` returns an
+`Observable` that follows an element.
 
 ## Inspecting dependencies
 
