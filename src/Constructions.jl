@@ -249,9 +249,7 @@ function collect_dependencies(C::Construction, ename::String, result::Set{String
     if !haskey(C.elements, ename)
         throw(ArgumentError("Element $ename not found."))
     else
-        followingelements = required_by(C.elements[ename])
-        union!(result, followingelements)
-        for e in followingelements
+        for e in required_by(C.elements[ename])
             # only recurse into nodes we haven't visited yet to avoid cycles
             if !(e in result)
                 push!(result, e)

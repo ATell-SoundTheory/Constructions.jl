@@ -29,6 +29,18 @@ using Test
         @test C["S"] == 7
     end
 
+    @testset "modify propagates transitively" begin
+        C = Constructions.Construction()
+        @place C "A" 1
+        @construct(C, "B", x -> 2x, "A")
+        @construct(C, "C", x -> x + 100, "B")
+        @construct(C, "D", +, "B", "C")
+        @modify C "A" 5
+        @test C["B"] == 10
+        @test C["C"] == 110
+        @test C["D"] == 120
+    end
+
     @testset "replace placed and constructed" begin
         C = Constructions.Construction()
         @place C "A" 1
@@ -73,8 +85,8 @@ using Test
         # Build a valid chain first: X <- A, Y <- X
         @construct(C, "X", x->x+1, "A")
         @construct(C, "Y", y->y+1, "X")
-        # Now introduce a cycle by making X depend on Y
-        @replace(C, "X", y->y+1, "Y")
+        # Now introduce a cycle by making X depend on Y: propagating the change detects it
+        @test_throws Constructions.ConstructionsError @replace(C, "X", y->y+1, "Y")
     @test_throws Constructions.ConstructionsError Constructions.dependency_order(C)
         # Break the cycle by restoring X to depend on A
         @replace(C, "X", x->x+1, "A")
