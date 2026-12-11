@@ -3,30 +3,58 @@
 [![Dev](https://img.shields.io/badge/docs-dev-blue.svg)](https://ATell-SoundTheory.github.io/Constructions.jl/dev)
 [![Build Status](https://github.com/ATell-SoundTheory/Constructions.jl/actions/workflows/CI.yml/badge.svg?branch=main)](https://github.com/ATell-SoundTheory/Constructions.jl/actions/workflows/CI.yml?query=branch%3Amain)
 
-A tiny dependency-graph framework for named constructions. You define placed elements (given values) and constructed elements (rules with dependencies). When inputs change, all affected results update automatically in a safe order. It’s type-agnostic and works for numbers, geometric objects, and more.
+A small dependency-graph framework for named constructions. *Placed* elements hold values
+you give; *constructed* elements are computed by rules from other elements. When an input
+changes, everything that depends on it is recomputed in dependency order. Every change is a
+transaction: if a rule fails, the construction is left exactly as it was.
 
-See the [Quickstart](https://ATell-SoundTheory.github.io/Constructions.jl/dev/quickstart/) and [API](https://ATell-SoundTheory.github.io/Constructions.jl/dev/api/) docs.
+It is type-agnostic and works for numbers, geometric objects (for example from
+[CliffordGeometry.jl](https://github.com/ATell-SoundTheory/CliffordGeometry.jl)) or
+anything else.
 
-## Quick example
+## Example
 
 ```julia
-using Constructions
+julia> using Constructions
 
-C = Construction()
-@place C "A" 1
-@place C "B" 2
-@construct(C, "S", +, "A", "B")   # S = A + B = 3
+julia> C = Construction();
 
-@modify C "A" 5                      # S updates to 7
-S = C["S"]
+julia> place!(C, "A", 1); place!(C, "B", 2);
+
+julia> construct!(C, "S", +, "A", "B")     # S = A + B
+3
+
+julia> construct!(C, "T", x -> x^2, "S");
+
+julia> C["A"] = 10;                         # S and T update
+
+julia> C
+Construction with 4 elements:
+  A = 10
+  B = 2
+  S = +(A, B) → 12
+  T = λ(S) → 144
 ```
 
-## Optional plotting extension
+With geometry:
 
-Plotting is not part of the core package to keep CI and docs deterministic. If you have Plots.jl loaded, the optional extension `ConstructionsPlotsExt` can provide recipes for your domain types. Enable by simply `using Plots` before plotting code; the extension will load automatically.
+```julia
+using Constructions, CliffordGeometry.PGA2D
 
-## Project goals
+C = Construction()
+C["P1"] = Point(0, 0); C["P2"] = Point(4, 0); C["P3"] = Point(1, 3)
+construct!(C, "O", circumcenter, "P1", "P2", "P3")
+construct!(C, "H", orthocenter, "P1", "P2", "P3")
+construct!(C, "Euler", ∨, "O", "H")       # the Euler line
+C["P3"] = Point(2, 2)                      # O, H and the Euler line follow
+```
 
-- Minimal, declarative graph of named elements
-- Deterministic updates with cycle detection
-- No heavy dependencies by default (Plots optional)
+The macros `@place`, `@construct`, `@modify`, `@replace` and `@remove` are shorthands for
+`place!`, `construct!`, `modify!`, `redefine!` and `delete!`. See the
+[Quickstart](https://ATell-SoundTheory.github.io/Constructions.jl/dev/quickstart/) and
+[API](https://ATell-SoundTheory.github.io/Constructions.jl/dev/api/).
+
+## Plotting
+
+With Plots.jl loaded, `plot(C)` draws all elements that have a Plots recipe, labeled by
+name, in dependency order.

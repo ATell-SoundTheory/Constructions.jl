@@ -654,11 +654,12 @@ render_interactive_assets()
 makedocs(;
     modules=[Constructions],
     authors="Andreas Tell <atell@soundtheory.com> and contributors",
-    repo="https://github.com/ATell-SoundTheory/Constructions.jl/blob/{commit}{path}#{line}",
+    repo=Remotes.GitHub("ATell-SoundTheory", "Constructions.jl"),
     sitename="Constructions.jl",
     format=Documenter.HTML(;
         prettyurls=get(ENV, "CI", "false") == "true",
         canonical="https://ATell-SoundTheory.github.io/Constructions.jl",
+        edit_link="main",
         assets=String[],
     ),
     pages=[

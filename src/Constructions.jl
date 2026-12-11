@@ -158,7 +158,18 @@ function Base.delete!(C::Construction, n)
     C
 end
 
+"""
+    isplaced(C, name)
+
+Whether `name` is a placed element, holding a given value.
+"""
 isplaced(C::Construction, n) = _element(C, n) isa PlacedElement
+
+"""
+    isconstructed(C, name)
+
+Whether `name` is a constructed element, computed by a rule.
+"""
 isconstructed(C::Construction, n) = _element(C, n) isa ConstructedElement
 
 """
