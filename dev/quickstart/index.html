@@ -1,30 +1,108 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><title>Quickstart · Constructions.jl</title><script data-outdated-warner src="../assets/warner.js"></script><link rel="canonical" href="https://ATell-SoundTheory.github.io/Constructions.jl/quickstart/"/><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.039/juliamono-regular.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.13.11/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL=".."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../assets/documenter.js"></script><script src="../siteinfo.js"></script><script src="../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../assets/themeswap.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../">Constructions.jl</a></span></div><form class="docs-search" action="../search/"><input class="docs-search-query" id="documenter-search-query" name="q" type="text" placeholder="Search docs"/></form><ul class="docs-menu"><li><a class="tocitem" href="../">Home</a></li><li class="is-active"><a class="tocitem" href>Quickstart</a><ul class="internal"><li><a class="tocitem" href="#Basic-usage"><span>Basic usage</span></a></li><li><a class="tocitem" href="#Replacement-and-removal"><span>Replacement and removal</span></a></li><li><a class="tocitem" href="#Plotting-(optional)"><span>Plotting (optional)</span></a></li></ul></li><li><a class="tocitem" href="../demo/">Demo</a></li><li><a class="tocitem" href="../interactive/">Interactivity</a></li><li><a class="tocitem" href="../api/">API</a></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><nav class="breadcrumb"><ul class="is-hidden-mobile"><li class="is-active"><a href>Quickstart</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Quickstart</a></li></ul></nav><div class="docs-right"><a class="docs-edit-link" href="https://github.com/ATell-SoundTheory/Constructions.jl/blob/master/docs/src/quickstart.md#" title="Edit on GitHub"><span class="docs-icon fab"></span><span class="docs-label is-hidden-touch">Edit on GitHub</span></a><a class="docs-settings-button fas fa-cog" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-sidebar-button fa fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a></div></header><article class="content" id="documenter-page"><h1 id="Quickstart"><a class="docs-heading-anchor" href="#Quickstart">Quickstart</a><a id="Quickstart-1"></a><a class="docs-heading-anchor-permalink" href="#Quickstart" title="Permalink"></a></h1><p>This page shows the basics of defining a construction, placing elements, and creating dependencies.</p><h2 id="Basic-usage"><a class="docs-heading-anchor" href="#Basic-usage">Basic usage</a><a id="Basic-usage-1"></a><a class="docs-heading-anchor-permalink" href="#Basic-usage" title="Permalink"></a></h2><pre><code class="language-julia hljs">julia&gt; using Constructions
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Quickstart · Constructions.jl</title><meta name="title" content="Quickstart · Constructions.jl"/><meta property="og:title" content="Quickstart · Constructions.jl"/><meta property="twitter:title" content="Quickstart · Constructions.jl"/><meta name="description" content="Documentation for Constructions.jl."/><meta property="og:description" content="Documentation for Constructions.jl."/><meta property="twitter:description" content="Documentation for Constructions.jl."/><meta property="og:url" content="https://ATell-SoundTheory.github.io/Constructions.jl/quickstart/"/><meta property="twitter:url" content="https://ATell-SoundTheory.github.io/Constructions.jl/quickstart/"/><link rel="canonical" href="https://ATell-SoundTheory.github.io/Constructions.jl/quickstart/"/><script data-outdated-warner src="../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL=".."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../assets/documenter.js"></script><script src="../search_index.js"></script><script src="../siteinfo.js"></script><script src="../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../assets/themeswap.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../">Constructions.jl</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../">Home</a></li><li class="is-active"><a class="tocitem" href>Quickstart</a><ul class="internal"><li><a class="tocitem" href="#Building-a-construction"><span>Building a construction</span></a></li><li><a class="tocitem" href="#Changing-it"><span>Changing it</span></a></li><li><a class="tocitem" href="#Errors-leave-the-construction-unchanged"><span>Errors leave the construction unchanged</span></a></li><li><a class="tocitem" href="#Expressions-and-macros"><span>Expressions and macros</span></a></li><li><a class="tocitem" href="#Batches"><span>Batches</span></a></li><li><a class="tocitem" href="#Undefined-elements"><span>Undefined elements</span></a></li><li><a class="tocitem" href="#Observing-changes"><span>Observing changes</span></a></li><li><a class="tocitem" href="#Inspecting-dependencies"><span>Inspecting dependencies</span></a></li><li><a class="tocitem" href="#Plotting-(optional)"><span>Plotting (optional)</span></a></li></ul></li><li><a class="tocitem" href="../demo/">Demo</a></li><li><a class="tocitem" href="../interactive/">Interactivity</a></li><li><a class="tocitem" href="../api/">API</a></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li class="is-active"><a href>Quickstart</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Quickstart</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/ATell-SoundTheory/Constructions.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/ATell-SoundTheory/Constructions.jl/blob/main/docs/src/quickstart.md" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="Quickstart"><a class="docs-heading-anchor" href="#Quickstart">Quickstart</a><a id="Quickstart-1"></a><a class="docs-heading-anchor-permalink" href="#Quickstart" title="Permalink"></a></h1><p>A construction is a set of named elements. <em>Placed</em> elements hold values you give; <em>constructed</em> elements are computed by a rule from other elements and update whenever those change.</p><h2 id="Building-a-construction"><a class="docs-heading-anchor" href="#Building-a-construction">Building a construction</a><a id="Building-a-construction-1"></a><a class="docs-heading-anchor-permalink" href="#Building-a-construction" title="Permalink"></a></h2><pre><code class="language-julia-repl hljs">julia&gt; using Constructions
 
-julia&gt; C = Constructions.Construction()
-Constructions.Construction(Dict{String, Constructions.AbstractGeometricElement}())
+julia&gt; C = Construction();
 
-julia&gt; @place C &quot;A&quot; 1
+julia&gt; place!(C, &quot;A&quot;, 1)
 1
 
-julia&gt; @place C &quot;B&quot; 2
+julia&gt; place!(C, &quot;B&quot;, 2)
 2
 
-julia&gt; @construct C &quot;S&quot; + &quot;A&quot; &quot;B&quot;   # defines S = A + B
+julia&gt; construct!(C, &quot;S&quot;, +, &quot;A&quot;, &quot;B&quot;)    # S = A + B
 3
 
-julia&gt; C[&quot;S&quot;]
-3
+julia&gt; construct!(C, &quot;T&quot;, x -&gt; x^2, &quot;S&quot;)
+9
 
-julia&gt; @modify C &quot;A&quot; 10  # propagates to S
-10
+julia&gt; C
+Construction with 4 elements:
+  A = 1
+  B = 2
+  S = +(A, B) → 3
+  T = λ(S) → 9</code></pre><p>A rule is any callable; it receives the values of the dependencies in the order given.</p><h2 id="Changing-it"><a class="docs-heading-anchor" href="#Changing-it">Changing it</a><a id="Changing-it-1"></a><a class="docs-heading-anchor-permalink" href="#Changing-it" title="Permalink"></a></h2><p>Assigning to a placed element (or calling <a href="../api/#Constructions.modify!"><code>modify!</code></a>) recomputes everything that depends on it, in dependency order:</p><pre><code class="language-julia-repl hljs">julia&gt; C[&quot;A&quot;] = 10;
 
-julia&gt; C[&quot;S&quot;]
-12</code></pre><h2 id="Replacement-and-removal"><a class="docs-heading-anchor" href="#Replacement-and-removal">Replacement and removal</a><a id="Replacement-and-removal-1"></a><a class="docs-heading-anchor-permalink" href="#Replacement-and-removal" title="Permalink"></a></h2><pre><code class="language-julia hljs">julia&gt; @replace C &quot;S&quot; * &quot;A&quot; &quot;B&quot;  # new rule S = A*B
+julia&gt; C[&quot;S&quot;], C[&quot;T&quot;]
+(12, 144)</code></pre><p><a href="../api/#Constructions.redefine!"><code>redefine!</code></a> gives an element a new value or rule while keeping its dependents, and <code>delete!</code> removes an element together with everything that depends on it:</p><pre><code class="language-julia-repl hljs">julia&gt; redefine!(C, &quot;S&quot;, *, &quot;A&quot;, &quot;B&quot;)    # S = A * B
 20
 
-julia&gt; @remove C &quot;B&quot;
+julia&gt; C[&quot;T&quot;]
+400
 
-julia&gt; C[&quot;S&quot;]  # removed because it depended on B
-ERROR: ArgumentError: Element S not found.</code></pre><h2 id="Plotting-(optional)"><a class="docs-heading-anchor" href="#Plotting-(optional)">Plotting (optional)</a><a id="Plotting-(optional)-1"></a><a class="docs-heading-anchor-permalink" href="#Plotting-(optional)" title="Permalink"></a></h2><p>If Plots.jl is available, a recipe is provided via the ConstructionsPlotsExt extension. Load Plots before plotting:</p><pre><code class="language-julia hljs">using Plots
-plot(C)</code></pre><p>The plotting extension loads automatically on Julia ≥ 1.9 when Plots is in the environment.</p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../">« Home</a><a class="docs-footer-nextpage" href="../demo/">Demo »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 0.27.10 on <span class="colophon-date" title="Sunday 21 September 2025 22:18">Sunday 21 September 2025</span>. Using Julia version 1.11.7.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+julia&gt; delete!(C, &quot;B&quot;);
+
+julia&gt; keys(C)
+1-element Vector{String}:
+ &quot;A&quot;</code></pre><h2 id="Errors-leave-the-construction-unchanged"><a class="docs-heading-anchor" href="#Errors-leave-the-construction-unchanged">Errors leave the construction unchanged</a><a id="Errors-leave-the-construction-unchanged-1"></a><a class="docs-heading-anchor-permalink" href="#Errors-leave-the-construction-unchanged" title="Permalink"></a></h2><p>Every change is a transaction. If a rule throws, the change is undone and the error is reported as a <a href="../api/#Constructions.RuleError"><code>RuleError</code></a> that wraps the original exception; a redefinition that would create a dependency cycle is rejected with a <a href="../api/#Constructions.ConstructionsError"><code>ConstructionsError</code></a>:</p><pre><code class="language-julia-repl hljs">julia&gt; construct!(C, &quot;R&quot;, x -&gt; x &lt; 100 ? sqrt(x) : error(&quot;too large&quot;), &quot;A&quot;)
+3.1622776601683795
+
+julia&gt; C[&quot;A&quot;] = 1000
+ERROR: RuleError: the rule for &quot;R&quot; failed: too large
+[...]
+
+julia&gt; C[&quot;A&quot;], C[&quot;R&quot;]
+(10, 3.1622776601683795)</code></pre><h2 id="Expressions-and-macros"><a class="docs-heading-anchor" href="#Expressions-and-macros">Expressions and macros</a><a id="Expressions-and-macros-1"></a><a class="docs-heading-anchor-permalink" href="#Expressions-and-macros" title="Permalink"></a></h2><p><a href="../api/#Constructions.@construction"><code>@construction</code></a> builds a construction from assignments. On the right-hand side, <code>$X</code> refers to the element <code>X</code>; assignments with such references become constructed elements, the others placed elements. Everything else in the expression is ordinary Julia, evaluated once in the caller&#39;s scope:</p><pre><code class="language-julia-repl hljs">julia&gt; scale = 10;
+
+julia&gt; D = @construction begin
+           a = 3
+           b = 4
+           c = hypot($a, $b)
+           d = scale * $c
+       end
+Construction with 4 elements:
+  a = 3
+  b = 4
+  c = hypot(a, b) → 5.0
+  d = scale * c → 50.0
+
+julia&gt; @construct D e = $d - $a
+47.0
+
+julia&gt; @modify D a = 0
+0
+
+julia&gt; D[:e]
+40.0</code></pre><p>The macros <code>@place</code>, <code>@construct</code>, <code>@modify</code>, <code>@replace</code> and <code>@remove</code> are shorthands for the functions above; each also has a positional form, where operators need parentheses:</p><pre><code class="language-julia-repl hljs">julia&gt; @place C &quot;X&quot; 2
+2
+
+julia&gt; @construct(C, &quot;Y&quot;, +, &quot;X&quot;, &quot;A&quot;)
+12</code></pre><h2 id="Batches"><a class="docs-heading-anchor" href="#Batches">Batches</a><a id="Batches-1"></a><a class="docs-heading-anchor-permalink" href="#Batches" title="Permalink"></a></h2><p><a href="../api/#Constructions.batch!"><code>batch!</code></a> and <code>modify!</code> with several pairs apply changes together: dependents are recomputed once at the end, and if anything fails, all changes are undone.</p><pre><code class="language-julia-repl hljs">julia&gt; modify!(C, &quot;A&quot; =&gt; 20, &quot;X&quot; =&gt; 5)
+
+julia&gt; C[&quot;Y&quot;]
+25</code></pre><h2 id="Undefined-elements"><a class="docs-heading-anchor" href="#Undefined-elements">Undefined elements</a><a id="Undefined-elements-1"></a><a class="docs-heading-anchor-permalink" href="#Undefined-elements" title="Permalink"></a></h2><p>In dynamic geometry, an element can become undefined, for example the intersection of two lines that are moved until they are parallel. With <code>on_error = :undefine</code>, a failing rule makes its element <a href="../api/#Constructions.Undefined"><code>Undefined</code></a> instead of rejecting the change; elements depending on it are undefined too and recover when their inputs do. Rules can also return <code>Undefined(reason)</code> themselves.</p><pre><code class="language-julia-repl hljs">julia&gt; U = Construction(on_error = :undefine);
+
+julia&gt; @construction U begin
+           x = 4.0
+           r = sqrt($x)
+           s = $r + 1
+       end;
+
+julia&gt; U[:x] = -1.0;
+
+julia&gt; U[:s]
+Undefined(depends on undefined &quot;r&quot;)
+
+julia&gt; U[:x] = 9.0;
+
+julia&gt; U[:s]
+4.0</code></pre><h2 id="Observing-changes"><a class="docs-heading-anchor" href="#Observing-changes">Observing changes</a><a id="Observing-changes-1"></a><a class="docs-heading-anchor-permalink" href="#Observing-changes" title="Permalink"></a></h2><p><a href="../api/#Constructions.on_change"><code>on_change</code></a> registers a callback that is called with the new value whenever an element changes:</p><pre><code class="language-julia-repl hljs">julia&gt; h = on_change(v -&gt; println(&quot;Y is now &quot;, v), C, &quot;Y&quot;);
+
+julia&gt; C[&quot;X&quot;] = 1;
+Y is now 21
+
+julia&gt; remove_callback!(C, h)</code></pre><p>With Observables.jl (or Makie) loaded, <a href="../api/#Constructions.observable"><code>observable</code></a><code>(C, name)</code> returns an <code>Observable</code> that follows an element.</p><h2 id="Inspecting-dependencies"><a class="docs-heading-anchor" href="#Inspecting-dependencies">Inspecting dependencies</a><a id="Inspecting-dependencies-1"></a><a class="docs-heading-anchor-permalink" href="#Inspecting-dependencies" title="Permalink"></a></h2><pre><code class="language-julia-repl hljs">julia&gt; dependencies(C, &quot;Y&quot;)
+2-element Vector{String}:
+ &quot;X&quot;
+ &quot;A&quot;
+
+julia&gt; dependents(C, &quot;A&quot;)
+2-element Vector{String}:
+ &quot;R&quot;
+ &quot;Y&quot;
+
+julia&gt; dependency_order(C)
+4-element Vector{String}:
+ &quot;A&quot;
+ &quot;X&quot;
+ &quot;R&quot;
+ &quot;Y&quot;</code></pre><h2 id="Plotting-(optional)"><a class="docs-heading-anchor" href="#Plotting-(optional)">Plotting (optional)</a><a id="Plotting-(optional)-1"></a><a class="docs-heading-anchor-permalink" href="#Plotting-(optional)" title="Permalink"></a></h2><p>If Plots.jl is loaded, <code>plot(C)</code> draws every element of a construction whose values have a Plots recipe, in dependency order and labeled by name.</p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../">« Home</a><a class="docs-footer-nextpage" href="../demo/">Demo »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 11 December 2026 23:56">Friday 11 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
