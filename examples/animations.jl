@@ -36,6 +36,9 @@ function animations(dir = @__DIR__)
     # a growing fillet radius; beyond half the height the fillets are undefined
     animate("cad_fillet_rectangle", joinpath(dir, "cad_fillet_rectangle.gif"), (C, t) ->
         modify!(C, :r => 1.05 * sin(π * t), :angle => 0.35 + 0.5 * sin(2π * t)))
+    # one circle circling and breathing: the eight tangent circles follow
+    animate("lie_apollonius", joinpath(dir, "lie_apollonius.gif"), (C, t) ->
+        modify!(C, :C => P2.Point(0.1 + 0.5 * cos(2π * t), 1.4 + 0.3 * sin(2π * t)), :rC => 0.65 + 0.2 * sin(4π * t)))
 end
 
 if abspath(PROGRAM_FILE) == @__FILE__

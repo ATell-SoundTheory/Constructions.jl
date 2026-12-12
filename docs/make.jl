@@ -13,6 +13,7 @@ const GALLERY = [
     "triangle_symmedians",
     "triangle_brocard",
     "triangle_apollonius",
+    "lie_apollonius",
     "cad_fillet_rectangle",
 ]
 
@@ -44,13 +45,14 @@ function render_gallery()
         Classical constructions built with Constructions.jl and
         [CliffordGeometry.jl](https://github.com/ATell-SoundTheory/CliffordGeometry.jl): points and
         lines in plane-based geometric algebra (`P2 = CliffordGeometry.PGA2D`), circles in conformal
-        geometric algebra (`C2 = CliffordGeometry.CGA2D`). Every element is defined from the ones it
+        geometric algebra (`C2 = CliffordGeometry.CGA2D`) and oriented circles in Lie sphere geometry
+        (`L2 = CliffordGeometry.LSG2D`). Every element is defined from the ones it
         depends on, so moving an input updates the whole figure. The figures are rendered from the
         scripts in the
         [`examples`](https://github.com/ATell-SoundTheory/Constructions.jl/tree/main/examples)
         directory, which use the helpers in `examples/common.jl`.
         """)
-    animated = ("triangle_centers", "triangle_simson_line", "cad_fillet_rectangle")
+    animated = ("triangle_centers", "triangle_simson_line", "cad_fillet_rectangle", "lie_apollonius")
     for name in GALLERY
         m = load_example(name)
         C = Base.invokelatest(m.construction)
