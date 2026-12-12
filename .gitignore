@@ -3,3 +3,10 @@
 *.jl.mem
 /Manifest.toml
 /docs/build/
+/docs/Manifest.toml
+/docs/src/generated/
+/docs/bonito/
+/docs/src/assets/
+/examples/Manifest.toml
+/examples/*.png
+/examples/*.gif

@@ -1,145 +1,83 @@
-#!/usr/bin/env julia
+# # CAD: a filleted rectangle
+#
+# Driving dimensions (center, width, height, rotation and fillet radius) determine a
+# rectangle with rounded corners. The rectangle is placed by a rigid motion, a PGA2D motor;
+# the fillet centers are the corners moved inwards by the radius, and the tangent points are
+# their projections onto the sides. With `on_error = :undefine`, a radius that does not fit
+# makes the fillets undefined instead of rejecting the change.
 
-using Constructions
-using Plots
-using PGA2D
+include(joinpath(@__DIR__, "common.jl"))
 
-# 2D helpers (PGA2D points in/out; NamedTuple for plotting coords)
-xy(p) = begin
-    t = PGA2D.coords(p)
-    (x = float(t[1]), y = float(t[2]))
-end
-pt(x, y) = PGA2D.point(float(x), float(y))
-vadd(a, b) = (x = a.x + b.x, y = a.y + b.y)
-vsub(a, b) = (x = a.x - b.x, y = a.y - b.y)
-vmul(a, s) = (x = a.x * s, y = a.y * s)
-norm2(a) = hypot(a.x, a.y)
-normalize(a) = (n = norm2(a); n == 0 ? (x = 0.0, y = 0.0) : (x = a.x / n, y = a.y / n))
-dot(a, b) = a.x * b.x + a.y * b.y
-crossz(a, b) = a.x * b.y - a.y * b.x
-perp_ccw(a) = (x = -a.y, y = a.x)
-perp_cw(a)  = (x =  a.y, y = -a.x)
-
-"""
-    fillet_corner_pga2d(Pprev, V, Pnext, r) -> (T1, T2, O)
-
-Compute tangent points T1, T2 on edges (Pprev->V) and (V->Pnext) and arc center O for a
-fillet of radius r at corner V using inward normals and the internal bisector. For r≈0 or
-degenerate corners, returns V.
-"""
-function fillet_corner_pga2d(Pprev, V, Pnext, r)
-    if r <= 0
-        return (V, V, V)
-    end
-    # work in Euclidean coordinates for stability
-    Ap = xy(Pprev); Bp = xy(V); Cp = xy(Pnext)
-    # rays from corner V along the two edges
-    r1 = normalize(vsub(Ap, Bp))   # from V to Pprev
-    r2 = normalize(vsub(Cp, Bp))   # from V to Pnext
-    # interior wedge orientation
-    z = crossz(r2, r1)
-    # inward normals pointing into the wedge
-    n1 = z > 0 ? perp_cw(r1) : perp_ccw(r1)
-    n2 = z > 0 ? perp_ccw(r2) : perp_cw(r2)
-    n1 = normalize(n1); n2 = normalize(n2)
-    # half-angle sine using the wedge angle between r1 and r2
-    cφ = clamp(dot(r1, r2), -1.0, 1.0)
-    s_half = sqrt(0.5 * (1 - cφ))
-    if s_half ≤ eps()
-        return (V, V, V)
-    end
-    b = normalize(vadd(n1, n2))
-    δ = r / s_half
-    Oe = vadd(Bp, vmul(b, δ))
-    T1e = vsub(Oe, vmul(n1, r))
-    T2e = vsub(Oe, vmul(n2, r))
-    return (pt(T1e.x, T1e.y), pt(T2e.x, T2e.y), pt(Oe.x, Oe.y))
+function fillet_center(M, w, h, r, sx, sy)
+    2r <= min(w, h) || return Undefined("the fillet radius $r does not fit")
+    M(P2.Point(sx * (w / 2 - r), sy * (h / 2 - r)))
 end
 
-"""
-    draw_fillet_rect(C)
+function construction()
+    C = Construction(on_error = :undefine)
+    @construction C begin
+        center = P2.Point(0.2, 0.1)
+        width = 3.0
+        height = 1.8
+        angle = 0.35
+        r = 0.45
+        motor = P2.translation(P2.coordinates($center)...) * P2.rotation($angle)
+        # corners, counterclockwise
+        K1 = $motor(P2.Point(-$width / 2, -$height / 2))
+        K2 = $motor(P2.Point($width / 2, -$height / 2))
+        K3 = $motor(P2.Point($width / 2, $height / 2))
+        K4 = $motor(P2.Point(-$width / 2, $height / 2))
+        # fillet centers
+        F1 = fillet_center($motor, $width, $height, $r, -1, -1)
+        F2 = fillet_center($motor, $width, $height, $r, 1, -1)
+        F3 = fillet_center($motor, $width, $height, $r, 1, 1)
+        F4 = fillet_center($motor, $width, $height, $r, -1, 1)
+        # sides and tangent points (Tij lies on the side from Ki to Kj)
+        bottom = $K1 ∨ $K2
+        right = $K2 ∨ $K3
+        top = $K3 ∨ $K4
+        left = $K4 ∨ $K1
+        T12 = project($F1, $bottom); T21 = project($F2, $bottom)
+        T23 = project($F2, $right);  T32 = project($F3, $right)
+        T34 = project($F3, $top);    T43 = project($F4, $top)
+        T41 = project($F4, $left);   T14 = project($F1, $left)
+    end
+    C
+end
 
-Plot a rectangle with filleted corners using values from construction C.
-"""
-function draw_fillet_rect(C)
-    center = C["center"]
-    w = float(C["w"]); h = float(C["h"]); r = float(C["r"])
-    hw, hh = w / 2, h / 2
-    A = pt(center.x - hw, center.y - hh)
-    B = pt(center.x + hw, center.y - hh)
-    Cc = pt(center.x + hw, center.y + hh)
-    D = pt(center.x - hw, center.y + hh)
+# The arc of radius `r` about `c` from `p` to `q`, counterclockwise.
+function arc!(ax, c, r, p, q; kw...)
+    (cx, cy), (px, py), (qx, qy) = P2.coordinates(c), P2.coordinates(p), P2.coordinates(q)
+    a, b = atan(py - cy, px - cx), atan(qy - cy, qx - cx)
+    b < a && (b += 2π)
+    Mk.arc!(ax, Mk.Point2f(cx, cy), r, a, b; kw...)
+end
 
-    # clamp r to feasible range
-    r = min(r, hw - 1e-6, hh - 1e-6)
-
-    corners = [(D, A, B), (A, B, Cc), (B, Cc, D), (Cc, D, A)]
-    fillets = map(t -> fillet_corner_pga2d(t[1], t[2], t[3], r), corners)
-
-    default(size=(700, 520), legend=false, aspect_ratio=1)
-    plt = plot(xlim=(center.x - w, center.x + w), ylim=(center.y - h, center.y + h))
-
-    # draw edges as straight segments between tangent points and arcs for corners
-    # order: A->B, B->C, C->D, D->A
-    # Extract tangent points and centers
-    (TA1, TB1, O1) = fillets[1]  # corner at A
-    (TA2, TB2, O2) = fillets[2]  # corner at B
-    (TA3, TB3, O3) = fillets[3]  # corner at C
-    (TA4, TB4, O4) = fillets[4]  # corner at D
-
-    # edges between tangent points
-    TA1n, TB1n, TA2n, TB2n, TA3n, TB3n, TA4n, TB4n = xy(TA1), xy(TB1), xy(TA2), xy(TB2), xy(TA3), xy(TB3), xy(TA4), xy(TB4)
-    plot!(plt, [TB1n.x, TA2n.x], [TB1n.y, TA2n.y], lw=3, color=:steelblue) # A->B edge
-    plot!(plt, [TB2n.x, TA3n.x], [TB2n.y, TA3n.y], lw=3, color=:steelblue) # B->C edge
-    plot!(plt, [TB3n.x, TA4n.x], [TB3n.y, TA4n.y], lw=3, color=:steelblue) # C->D edge
-    plot!(plt, [TB4n.x, TA1n.x], [TB4n.y, TA1n.y], lw=3, color=:steelblue) # D->A edge
-
-    # arcs at each corner
-    for (i, (T1, T2, O)) in enumerate(fillets)
-        if T1 !== T2
-            T1n, T2n, On = xy(T1), xy(T2), xy(O)
-            θ1 = atan(T1n.y - On.y, T1n.x - On.x)
-            θ2 = atan(T2n.y - On.y, T2n.x - On.x)
-            # Respect polygon turn at this corner to pick CW/CCW arc
-            Pprev, Vp, Pnext = corners[i]
-            Ap, Bp, Cp = xy(Pprev), xy(Vp), xy(Pnext)
-            t_in  = normalize(vsub(Bp, Ap))  # along boundary into V
-            t_out = normalize(vsub(Cp, Bp))  # along boundary out of V
-            sgn = crossz(t_in, t_out)        # >0 means CCW turn
-            if sgn ≥ 0
-                dθ = mod(θ2 - θ1, 2π)
-                if dθ > π
-                    # swap to take the short CCW arc
-                    θ1, θ2 = θ2, θ1
-                    dθ = mod(θ2 - θ1, 2π)
-                end
-                θs = range(θ1, θ1 + dθ; length=50)
-            else
-                dθ = mod(θ1 - θ2, 2π)
-                if dθ > π
-                    θ1, θ2 = θ2, θ1
-                    dθ = mod(θ1 - θ2, 2π)
-                end
-                θs = range(θ1, θ1 - dθ; length=50)
-            end
-            rarc = hypot(T1n.x - On.x, T1n.y - On.y)
-            plot!(plt, On.x .+ rarc .* cos.(θs), On.y .+ rarc .* sin.(θs), lw=3, color=:steelblue)
+"Draws the construction `C` into the axis `ax`."
+function scene!(ax, C)
+    polygon!(ax, C[:K1], C[:K2], C[:K3], C[:K4]; color = :gray75, linestyle = :dash)
+    style = (; color = :steelblue, linewidth = 3)
+    if isundefined(C, :F1)
+        polygon!(ax, C[:K1], C[:K2], C[:K3], C[:K4]; style...)
+    else
+        for (p, q) in ((:T12, :T21), (:T23, :T32), (:T34, :T43), (:T41, :T14))
+            segment!(ax, C[p], C[q]; style...)
         end
+        for (f, p, q) in ((:F1, :T14, :T12), (:F2, :T21, :T23), (:F3, :T32, :T34), (:F4, :T43, :T41))
+            arc!(ax, C[f], C[:r], C[p], C[q]; style...)
+        end
+        draw!(ax, C[:F1], C[:F2], C[:F3], C[:F4]; color = :gray50, markersize = 7)
     end
-
-    # show driving dimensions
-    annotate!(plt, center.x, center.y - hh - 0.2, text("w=$(round(w; digits=2))", 8))
-    annotate!(plt, center.x + hw + 0.2, center.y, text("h=$(round(h; digits=2))", 8))
-    annotate!(plt, center.x - hw + 0.2, center.y + hh - 0.2, text("r=$(round(r; digits=2))", 8, :red))
-
-    plt
+    draw!(ax, C[:center]; color = :firebrick)
+    ax
 end
 
-# Build construction
-C = Construction()
-@place C "center" (x=0.0, y=0.0)
-@place C "w" 3.0
-@place C "h" 2.0
-@place C "r" 0.4
+function figure(C)
+    fig, ax = canvas(; limits = (-2.4, 2.6, -2.0, 2.2))
+    scene!(ax, C)
+    fig
+end
 
-display(draw_fillet_rect(C))
+if abspath(PROGRAM_FILE) == @__FILE__
+    save_next_to(@__FILE__, figure(construction()))
+end

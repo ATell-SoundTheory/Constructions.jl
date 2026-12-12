@@ -1,0 +1,11 @@
+[deps]
+CairoMakie = "13f3f980-e62b-5c42-98c6-ff1f3baf88f0"
+CliffordGeometry = "b654d772-39b8-4824-a9e5-f8dff7cd422e"
+Constructions = "6088ff20-74c6-4044-b5d5-b0edd2c291ce"
+
+[sources]
+CliffordGeometry = {url = "https://github.com/ATell-SoundTheory/CliffordGeometry.jl"}
+Constructions = {path = ".."}
+
+[compat]
+CairoMakie = "0.12, 0.13, 0.14, 0.15"
