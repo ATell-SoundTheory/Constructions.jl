@@ -1,7 +1,7 @@
 name = "Constructions"
 uuid = "6088ff20-74c6-4044-b5d5-b0edd2c291ce"
 authors = ["Andreas Tell <atell@soundtheory.com> and contributors"]
-version = "0.2.0"
+version = "1.0.0"
 
 [deps]
 
