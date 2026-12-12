@@ -69,6 +69,10 @@ fig
   dragging elements in Makie.
 - `dependencies`, `dependents` and `dependency_order` to inspect the graph.
 
+The [Gallery](https://ATell-SoundTheory.github.io/Constructions.jl/dev/generated/gallery/) shows
+classical constructions (Euler line, Simson line, Miquel point, Brocard points, Apollonius
+circles, a CAD fillet, …) built from the scripts in [`examples`](examples).
+
 See the [Quickstart](https://ATell-SoundTheory.github.io/Constructions.jl/dev/quickstart/),
 [Interactivity](https://ATell-SoundTheory.github.io/Constructions.jl/dev/interactive/) and
 [API](https://ATell-SoundTheory.github.io/Constructions.jl/dev/api/) pages.

@@ -33,7 +33,8 @@ fig
 ```
 
 Drag `A`, `B` or `P`: the circumcenter, orthocenter, centroid and the Euler line through
-them follow.
+them follow. A complete script is
+[`examples/interactive_triangle.jl`](https://github.com/ATell-SoundTheory/Constructions.jl/blob/main/examples/interactive_triangle.jl).
 
 `interact!` works with any values: by default `(x, y)` tuples are drawn as markers and other
 values through their Makie recipes; the `draw`, `position` and `place` keywords adapt it to
@@ -50,8 +51,3 @@ plain callbacks.
 In Pluto, keep the construction in one cell, change placed elements with `modify!` in cells
 bound to sliders (`@bind`), and plot in a final cell; [`batch!`](@ref) or `modify!` with
 several pairs keeps multi-slider updates to one recomputation.
-
-## Exported HTML demo
-
-If the documentation build generated it, an interactive triangle demo (WGLMakie) is
-available here: [assets/interactive_triangle/index.html](assets/interactive_triangle/index.html).
